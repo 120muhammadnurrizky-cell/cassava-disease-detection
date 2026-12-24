@@ -4,27 +4,37 @@ Implementasi MobileNetV2 terkuantisasi untuk deteksi penyakit daun singkong pada
 
 Proyek UAS Kecerdasan Buatan (TIN7127), domain Smart Agriculture.
 
+**Demo web (publik): https://cassava-leaf-doctor.streamlit.app**
+
+> Aplikasi gratis di Streamlit Cloud akan "tidur" bila lama tidak dibuka. Jika muncul tombol *Yes, get this app back up!*, klik tombol itu dan tunggu sekitar 1 menit.
+
 ## Deskripsi
 
 Sistem mengklasifikasikan foto daun singkong ke 5 kelas: **CBB** (Bacterial Blight), **CBSD** (Brown Streak Disease), **CGM** (Green Mite), **CMD** (Mosaic Disease), dan **Healthy**. Model dilatih dengan transfer learning MobileNetV2, dikonversi ke ONNX, lalu dikompresi ke FP16 dan Int8. Satu set model yang sama dipakai oleh dua platform:
 
-- **Web:** Streamlit
-- **Desktop:** customtkinter
+- **Web:** Streamlit (dapat diakses dari laptop maupun HP, termasuk kamera)
+- **Desktop:** customtkinter (Windows, termasuk kamera lewat OpenCV)
 
 Keduanya memakai modul inferensi yang sama (`common/inference.py`), sehingga hasil prediksi konsisten lintas platform.
+
+## Fitur
+
+- Upload foto atau ambil foto langsung dari kamera.
+- Pilihan varian model (FP32 / FP16 / Int8) dan perbandingan ketiganya pada foto yang sama.
+- Peta fokus area daun (explainability) dan peringatan bila foto kurang meyakinkan.
+- Informasi penyakit, halaman evaluasi model, dan riwayat deteksi.
 
 ## Struktur repositori
 
 ```
 cassava-disease-detection/
-├── common/            # inferensi (ONNX Runtime) dan info penyakit, dipakai web + desktop
+├── common/            # inferensi (ONNX Runtime), info penyakit, cek kualitas foto; dipakai web + desktop
 ├── models/            # cassava_fp32_single.onnx, cassava_fp16.onnx, cassava_int8.onnx
-├── web_app/           # aplikasi web (Streamlit)
+├── web_app/           # aplikasi web (Streamlit) + requirements.txt untuk web
 ├── desktop_app/       # aplikasi desktop (customtkinter)
 ├── notebooks/         # notebook Colab: training, kuantisasi, benchmark
-├── evaluation/        # confusion matrix, history training, benchmark_final.csv
-├── docs/              # laporan dan screenshot
-├── requirements.txt
+├── evaluation/        # confusion matrix, history training, benchmark_final.csv, classification_report.csv
+├── requirements.txt   # dependensi aplikasi desktop
 └── README.md
 ```
 
@@ -49,31 +59,44 @@ Evaluasi pada test set (3.210 gambar).
 
 Latensi dan RAM diukur di CPU Google Colab, rata-rata 200 run setelah 30 kali warm-up.
 
+Metrik per kelas (FP32, test set):
+
+| Kelas | Precision | Recall | F1 |
+|---|---|---|---|
+| CBB | 0.505 | 0.626 | 0.559 |
+| CBSD | 0.818 | 0.631 | 0.713 |
+| CGM | 0.661 | 0.799 | 0.723 |
+| CMD | 0.957 | 0.898 | 0.927 |
+| Healthy | 0.615 | 0.747 | 0.674 |
+
 Temuan utama:
 - Int8 berukuran 3,4x lebih kecil dari FP32 dengan penurunan macro-F1 hanya 0,37 poin, serta paling cepat dan hemat memori.
 - FP16 menjaga akurasi, tetapi tidak lebih cepat di CPU karena tidak ada dukungan FP16 native.
 
-Detail per kelas dan confusion matrix ada di folder `evaluation/`.
+Confusion matrix, riwayat training, dan laporan per kelas ada di folder `evaluation/`.
 
 ## Cara menjalankan
 
-Butuh Python 3.12.
+Butuh Python 3.12. Clone repositori terlebih dahulu:
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/120muhammadnurrizky-cell/cassava-disease-detection.git
+cd cassava-disease-detection
 ```
 
-Web:
+**Web (lokal):**
 
 ```bash
+pip install -r web_app/requirements.txt
 python -m streamlit run web_app/app.py
 ```
 
-Buka `http://localhost:8501`.
+Buka `http://localhost:8501`. Untuk membuka dari HP di jaringan Wi-Fi yang sama, jalankan dengan `--server.address 0.0.0.0` lalu buka `http://<IP-laptop>:8501`. Kamera di HP membutuhkan HTTPS, gunakan demo publik di atas.
 
-Desktop:
+**Desktop:**
 
 ```bash
+pip install -r requirements.txt
 python desktop_app/app.py
 ```
 
@@ -84,9 +107,13 @@ Kedua aplikasi menyediakan pilihan varian model (FP32 / FP16 / Int8) dan fitur p
 - Aplikasi bersifat pendukung keputusan, bukan diagnosis final.
 - Kelas minoritas (terutama CBB) masih menjadi yang terlemah pada model ini.
 - Kalibrasi Entropy tidak dijalankan karena keterbatasan RAM Colab gratis.
+- Riwayat deteksi pada demo publik bersifat sementara (dapat hilang saat server restart) dan dibagi untuk semua pengunjung.
 - Latih ulang model lewat notebook di `notebooks/` (butuh GPU, misalnya Colab T4).
 
 ## Anggota kelompok
 
 - Muhammad Nur Rizky (24552010120)
-- Nama 2 (NIM)
+- Dede Sulaiman (24552010121)
+- Alim Dwi Widiyanto (24552010100)
+- Rofif Ardiwan Prasetya (24552010071)
+- Rafli Pasha Saputra (24552010088)
