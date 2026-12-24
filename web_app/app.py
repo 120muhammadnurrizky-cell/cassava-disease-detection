@@ -5,6 +5,7 @@ import json
 import base64
 import urllib.parse
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import altair as alt
 import pandas as pd
@@ -574,13 +575,8 @@ def go_to(page):
 
 
 def back_button(target="Beranda", label="Kembali ke Beranda"):
-    """Tombol kembali sengaja dihilangkan (sama seperti versi desktop). Fungsi dibiarkan agar pemanggilnya tidak error."""
-    return
-
-
-def info_box(text):
-    """Kotak info hijau lembut (sama dengan versi desktop), pengganti st.info yang biru."""
-    st.markdown('<div class="soft-panel" style="margin:.3rem 0 .8rem;">' + text + '</div>', unsafe_allow_html=True)
+    """Tombol kembali di bagian atas tiap halaman (selain Beranda)."""
+    st.button("←  " + label, key="back", on_click=go_to, args=(target,))
 
 
 # Popup konfirmasi (st.dialog di Streamlit baru, experimental_dialog di versi lama)
@@ -1721,7 +1717,7 @@ elif selected_page == "Mulai Analisis":
                         idx = int(probs.argmax())
                         class_key = CLASS_NAMES[idx]
                         result = {
-                            "waktu": datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
+                            "waktu": datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%d-%m-%Y %H:%M:%S"),
                             "model": model_choice,
                             "kelas": class_key,
                             "nama": disease_name(class_key),
@@ -1762,7 +1758,7 @@ elif selected_page == "Hasil Deteksi":
     result = st.session_state.last_result
     back_button("Mulai Analisis", "Kembali ke Analisis")
     if result is None:
-        info_box("Belum ada hasil analisis. Silakan pilih foto terlebih dahulu.")
+        st.info("Belum ada hasil analisis. Silakan pilih foto terlebih dahulu.")
         if st.button("Mulai Analisis"):
             go_to("Mulai Analisis")
             st.rerun()
@@ -1864,7 +1860,7 @@ elif selected_page == "Informasi Daun":
                 show_disease_card(key)
         st.write("")
 
-    info_box("Gunakan hasil analisis sebagai pendukung pengamatan. Untuk kepastian kondisi tanaman, lakukan pemeriksaan langsung.")
+    st.info("Gunakan hasil analisis sebagai pendukung pengamatan. Untuk kepastian kondisi tanaman, lakukan pemeriksaan langsung.")
 
 
 # =========================================================
@@ -1880,7 +1876,7 @@ elif selected_page == "Riwayat Analisis":
         st.toast("Seluruh riwayat berhasil dihapus.", icon="✅")
 
     if not st.session_state.history:
-        info_box("Belum ada riwayat analisis. Hasil deteksi yang berhasil akan muncul di halaman ini.")
+        st.info("Belum ada riwayat analisis. Hasil deteksi yang berhasil akan muncul di halaman ini.")
     else:
         history = st.session_state.history
         total = len(history)
@@ -2003,7 +1999,7 @@ elif selected_page == "Evaluasi Model":
         if os.path.isfile(cm):
             st.image(cm, use_container_width=True)
         else:
-            info_box("confusion_matrix_v2.png tidak ditemukan.")
+            st.info("confusion_matrix_v2.png tidak ditemukan.")
 
     with history_col:
         st.markdown("#### Kurva Training")
@@ -2025,7 +2021,7 @@ elif selected_page == "Evaluasi Model":
             except Exception as exc:
                 st.warning(f"Gagal membaca data training: {exc}")
         else:
-            info_box("history_v2.json tidak ditemukan.")
+            st.info("history_v2.json tidak ditemukan.")
 
     st.markdown("#### Ringkasan metrik pengujian")
     st.caption(
