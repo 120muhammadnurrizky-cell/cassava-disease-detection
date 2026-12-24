@@ -1,0 +1,6 @@
+customtkinter
+onnxruntime
+numpy
+pandas
+pillow
+opencv-python

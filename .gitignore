@@ -1,0 +1,21 @@
+# rahasia, JANGAN PERNAH di-commit
+kaggle.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dataset dan bobot training (terlalu besar, ada di Google Drive)
+data/
+resized/
+raw/
+*.pt
+*.pth
+*.zip
+
+# lain-lain
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
