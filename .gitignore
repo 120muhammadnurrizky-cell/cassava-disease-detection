@@ -19,3 +19,8 @@ raw/
 .ipynb_checkpoints/
 .DS_Store
 .vscode/
+# riwayat analisis lokal
+riwayat_data/
+
+# rahasia Streamlit
+.streamlit/secrets.toml
