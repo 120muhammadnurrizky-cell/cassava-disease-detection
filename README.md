@@ -2,11 +2,36 @@
 
 Implementasi MobileNetV2 terkuantisasi untuk deteksi penyakit daun singkong pada aplikasi web dan desktop.
 
-Proyek UAS Kecerdasan Buatan (TIN7127), domain Smart Agriculture.
+Proyek UAS Kecerdasan Buatan (TIN7127), *Development & Deployment of Multi-Platform AI Solutions*, domain Smart Agriculture.
 
-**Demo web (publik): https://cassava-leaf-doctor.streamlit.app**
+## Anggota kelompok
+
+| Nama | NIM |
+|---|---|
+| Muhammad Nur Rizky | 24552010120 |
+| Dede Sulaiman | 24552010121 |
+| Alim Dwi Widiyanto | 24552010100 |
+| Rofif Ardiwan Prasetya | 24552010071 |
+| Rafli Pasha Saputra | 24552010088 |
+
+## Tautan
+
+- **Demo web (publik):** https://cassava-leaf-doctor.streamlit.app
+- **Repositori:** https://github.com/120muhammadnurrizky-cell/cassava-disease-detection
+- **Video demo:** _(tautan menyusul)_
 
 > Aplikasi gratis di Streamlit Cloud akan "tidur" bila lama tidak dibuka. Jika muncul tombol *Yes, get this app back up!*, klik tombol itu dan tunggu sekitar 1 menit.
+
+## Daftar isi
+
+- [Deskripsi](#deskripsi)
+- [Fitur](#fitur)
+- [Struktur repositori](#struktur-repositori)
+- [Dataset dan pelatihan](#dataset-dan-pelatihan)
+- [Hasil](#hasil)
+- [Konsistensi lintas platform](#konsistensi-lintas-platform)
+- [Cara menjalankan](#cara-menjalankan)
+- [Catatan dan keterbatasan](#catatan-dan-keterbatasan)
 
 ## Deskripsi
 
@@ -16,6 +41,8 @@ Sistem mengklasifikasikan foto daun singkong ke 5 kelas: **CBB** (Bacterial Blig
 - **Desktop:** customtkinter (Windows, termasuk kamera lewat OpenCV)
 
 Keduanya memakai modul inferensi yang sama (`common/inference.py`), sehingga hasil prediksi konsisten lintas platform.
+
+**Teknologi:** Python 3.12, PyTorch (training), ONNX dan ONNX Runtime (inferensi), Streamlit, customtkinter, OpenCV, Pillow, NumPy, pandas.
 
 ## Fitur
 
@@ -29,14 +56,17 @@ Keduanya memakai modul inferensi yang sama (`common/inference.py`), sehingga has
 ```
 cassava-disease-detection/
 ├── common/            # inferensi (ONNX Runtime), info penyakit, cek kualitas foto; dipakai web + desktop
-├── models/            # cassava_fp32_single.onnx, cassava_fp16.onnx, cassava_int8.onnx
-├── web_app/           # aplikasi web (Streamlit) + requirements.txt untuk web
 ├── desktop_app/       # aplikasi desktop (customtkinter)
-├── notebooks/         # notebook Colab: training, kuantisasi, benchmark
 ├── evaluation/        # confusion matrix, history training, benchmark_final.csv, classification_report.csv
-├── requirements.txt   # dependensi aplikasi desktop
-└── README.md
+├── models/            # cassava_fp32_single.onnx, cassava_fp16.onnx, cassava_int8.onnx
+├── notebooks/         # notebook Colab: training, kuantisasi, benchmark
+├── web_app/           # aplikasi web (Streamlit) + requirements.txt untuk web
+├── .gitignore         # mengecualikan riwayat_data/ dan file sementara
+├── README.md
+└── requirements.txt   # dependensi aplikasi desktop
 ```
+
+Folder `riwayat_data/` dibuat otomatis saat aplikasi dijalankan (riwayat deteksi lokal) dan tidak disertakan di repositori.
 
 ## Dataset dan pelatihan
 
@@ -72,8 +102,21 @@ Metrik per kelas (FP32, test set):
 Temuan utama:
 - Int8 berukuran 3,4x lebih kecil dari FP32 dengan penurunan macro-F1 hanya 0,37 poin, serta paling cepat dan hemat memori.
 - FP16 menjaga akurasi, tetapi tidak lebih cepat di CPU karena tidak ada dukungan FP16 native.
+- CBB adalah kelas terlemah (F1 0.559) karena datanya paling sedikit (163 gambar di test set) dan sering tertukar dengan Healthy dan CBSD.
 
 Confusion matrix, riwayat training, dan laporan per kelas ada di folder `evaluation/`.
+
+## Konsistensi lintas platform
+
+Lima foto daun (satu per kelas) diuji dengan tiga varian model di aplikasi web (URL publik) dan aplikasi desktop, total 15 pasangan hasil.
+
+| Ukuran | Hasil |
+|---|---|
+| Kelas prediksi sama | 14 dari 15 pasangan |
+| FP32 dan FP16 | identik (selisih confidence 0,0 poin pada 10 dari 10 pasangan) |
+| Int8 | selisih confidence 0,5 sampai 2,8 poin (rata-rata 1,7 poin) |
+
+Satu-satunya perbedaan kelas terjadi pada Int8 untuk foto dengan confidence rendah (sekitar 46%, dua kelas hampir seri). Dugaan penyebabnya adalah sensitivitas operasi integer pada model terkuantisasi terhadap CPU dan versi ONNX Runtime (server cloud berbeda dari laptop); dugaan ini belum diuji pada semua foto. Tabel lengkap ada di laporan.
 
 ## Cara menjalankan
 
@@ -102,18 +145,12 @@ python desktop_app/app.py
 
 Kedua aplikasi menyediakan pilihan varian model (FP32 / FP16 / Int8) dan fitur perbandingan ketiga varian.
 
-## Catatan
+Latih ulang model lewat notebook di `notebooks/` (butuh GPU, misalnya Colab T4).
+
+## Catatan dan keterbatasan
 
 - Aplikasi bersifat pendukung keputusan, bukan diagnosis final.
 - Kelas minoritas (terutama CBB) masih menjadi yang terlemah pada model ini.
 - Kalibrasi Entropy tidak dijalankan karena keterbatasan RAM Colab gratis.
 - Riwayat deteksi pada demo publik bersifat sementara (dapat hilang saat server restart) dan dibagi untuk semua pengunjung.
-- Latih ulang model lewat notebook di `notebooks/` (butuh GPU, misalnya Colab T4).
-
-## Anggota kelompok
-
-- Muhammad Nur Rizky (24552010120)
-- Dede Sulaiman (24552010121)
-- Alim Dwi Widiyanto (24552010100)
-- Rofif Ardiwan Prasetya (24552010071)
-- Rafli Pasha Saputra (24552010088)
+- Aplikasi desktop diuji di Windows.
